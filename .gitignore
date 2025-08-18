@@ -81,7 +81,6 @@ dist
 
 # Gatsby files
 .cache/
-public
 
 # Vuepress build output
 .vuepress/dist
@@ -164,6 +163,10 @@ public/uploads/
 *.key
 *.cert
 *.crt
+
+# Docker volumes
+docker-compose.override.yml
+.env.docker.local
 
 # Backup files
 *.bak

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Admin Panel</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1><a href="/users">Admin Panel</a></h1>
+            <nav class="nav">
+                <span class="nav-user">Welcome, <%= user.username %></span>
+                <form method="POST" action="/auth/logout" class="logout-form">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button type="submit" class="btn btn-outline">Logout</button>
+                </form>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            <%- include('../partials/messages') %>
+
+            <div class="page-header">
+                <h2>Users Management</h2>
+                <a href="/users/new/create" class="btn btn-primary">Add New User</a>
+            </div>
+
+            <!-- Search and Filter -->
+            <div class="search-section">
+                <form method="GET" action="/users" class="search-form">
+                    <input type="text" name="search" placeholder="Search users..." 
+                           value="<%= search %>" class="form-input search-input">
+                    <button type="submit" class="btn btn-secondary">Search</button>
+                    <% if (search) { %>
+                        <a href="/users" class="btn btn-outline">Clear</a>
+                    <% } %>
+                </form>
+            </div>
+
+            <!-- Users Table -->
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>
+                                <a href="/users?sortBy=username&sortOrder=<%= sortBy === 'username' && sortOrder === 'asc' ? 'desc' : 'asc' %>&search=<%= search %>">
+                                    Username 
+                                    <% if (sortBy === 'username') { %>
+                                        <%= sortOrder === 'asc' ? '↑' : '↓' %>
+                                    <% } %>
+                                </a>
+                            </th>
+                            <th>
+                                <a href="/users?sortBy=first_name&sortOrder=<%= sortBy === 'first_name' && sortOrder === 'asc' ? 'desc' : 'asc' %>&search=<%= search %>">
+                                    First Name 
+                                    <% if (sortBy === 'first_name') { %>
+                                        <%= sortOrder === 'asc' ? '↑' : '↓' %>
+                                    <% } %>
+                                </a>
+                            </th>
+                            <th>Last Name</th>
+                            <th>Gender</th>
+                            <th>
+                                <a href="/users?sortBy=birthdate&sortOrder=<%= sortBy === 'birthdate' && sortOrder === 'asc' ? 'desc' : 'asc' %>&search=<%= search %>">
+                                    Birthdate 
+                                    <% if (sortBy === 'birthdate') { %>
+                                        <%= sortOrder === 'asc' ? '↑' : '↓' %>
+                                    <% } %>
+                                </a>
+                            </th>
+                            <th>Role</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% users.forEach(user => { %>
+                            <tr>
+                                <td><%= user.username %></td>
+                                <td><%= user.first_name %></td>
+                                <td><%= user.last_name %></td>
+                                <td><%= user.gender %></td>
+                                <td><%= new Date(user.birthdate).toLocaleDateString() %></td>
+                                <td>
+                                    <% if (user.is_admin) { %>
+                                        <span class="badge badge-admin">Admin</span>
+                                    <% } else { %>
+                                        <span class="badge badge-user">User</span>
+                                    <% } %>
+                                </td>
+                                <td class="actions">
+                                    <a href="/users/<%= user.id %>" class="btn btn-sm btn-secondary">View</a>
+                                    <a href="/users/<%= user.id %>/edit" class="btn btn-sm btn-primary">Edit</a>
+                                    <% if (!user.is_admin) { %>
+                                        <form method="POST" action="/users/<%= user.id %>/delete" style="display: inline;" 
+                                              onsubmit="return confirm('Are you sure you want to delete user: <%= user.username %>? This action cannot be undone.')">
+                                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                            <button type="submit" class="btn btn-sm btn-danger">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    <% } %>
+                                </td>
+                            </tr>
+                        <% }) %>
+                        <% if (users.length === 0) { %>
+                            <tr>
+                                <td colspan="7" class="text-center">No users found</td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <% if (totalPages > 1) { %>
+                <div class="pagination">
+                    <% if (currentPage > 1) { %>
+                        <a href="/users?page=<%= currentPage - 1 %>&limit=<%= limit %>&sortBy=<%= sortBy %>&sortOrder=<%= sortOrder %>&search=<%= search %>" 
+                           class="btn btn-outline">Previous</a>
+                    <% } %>
+
+                    <span class="pagination-info">
+                        Page <%= currentPage %> of <%= totalPages %> 
+                        (<%= totalUsers %> total users)
+                    </span>
+
+                    <% if (currentPage < totalPages) { %>
+                        <a href="/users?page=<%= currentPage + 1 %>&limit=<%= limit %>&sortBy=<%= sortBy %>&sortOrder=<%= sortOrder %>&search=<%= search %>" 
+                           class="btn btn-outline">Next</a>
+                    <% } %>
+                </div>
+            <% } %>
+
+            <!-- Entries per page -->
+            <div class="pagination-controls">
+                <span class="pagination-label">Show entries:</span>
+                <div class="pagination-buttons">
+                    <a href="/users?page=1&limit=10&sortBy=<%= sortBy %>&sortOrder=<%= sortOrder %>&search=<%= search %>" 
+                       class="btn btn-sm <%= limit == 10 ? 'btn-primary' : 'btn-outline' %>">10</a>
+                    <a href="/users?page=1&limit=25&sortBy=<%= sortBy %>&sortOrder=<%= sortOrder %>&search=<%= search %>" 
+                       class="btn btn-sm <%= limit == 25 ? 'btn-primary' : 'btn-outline' %>">25</a>
+                    <a href="/users?page=1&limit=50&sortBy=<%= sortBy %>&sortOrder=<%= sortOrder %>&search=<%= search %>" 
+                       class="btn btn-sm <%= limit == 50 ? 'btn-primary' : 'btn-outline' %>">50</a>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<% if (locals.error || (typeof error !== 'undefined' && error)) { %>
+    <div class="alert alert-error">
+        <%= locals.error || error %>
+    </div>
+<% } %>
+
+<% if (locals.success) { %>
+    <div class="alert alert-success">
+        <%= locals.success %>
+    </div>
+<% } %>

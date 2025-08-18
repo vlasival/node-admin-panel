@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Admin Panel</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1><a href="/users">Admin Panel</a></h1>
+            <nav class="nav">
+                <span class="nav-user">Welcome, <%= user.username %></span>
+                <form method="POST" action="/auth/logout" class="logout-form">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button type="submit" class="btn btn-outline">Logout</button>
+                </form>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            <%- include('../partials/messages') %>
+
+            <div class="page-header">
+                <h2><%= isEdit ? 'Edit User' : 'Create New User' %></h2>
+                <div class="actions">
+                    <a href="/users" class="btn btn-outline">Back to Users</a>
+                    <% if (isEdit && formUser) { %>
+                        <a href="/users/<%= formUser.id %>" class="btn btn-secondary">View User</a>
+                    <% } %>
+                </div>
+            </div>
+
+            <div class="form-container">
+                <form method="POST" action="<%= isEdit ? `/users/${formUser.id}/edit` : '/users/new/create' %>" class="user-form">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="username">Username <span class="required">*</span>:</label>
+                            <input type="text" id="username" name="username" required 
+                                   value="<%= formUser ? formUser.username : '' %>" 
+                                   class="form-input"
+                                   minlength="3" maxlength="50">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="password">
+                                Password <% if (!isEdit) { %><span class="required">*</span><% } %>:
+                                <% if (isEdit) { %><small>(leave blank to keep current)</small><% } %>
+                            </label>
+                            <input type="password" id="password" name="password" 
+                                   <%= !isEdit ? 'required' : '' %>
+                                   class="form-input"
+                                   minlength="6">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="first_name">First Name <span class="required">*</span>:</label>
+                            <input type="text" id="first_name" name="first_name" required 
+                                   value="<%= formUser ? formUser.first_name : '' %>" 
+                                   class="form-input"
+                                   maxlength="100">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="last_name">Last Name <span class="required">*</span>:</label>
+                            <input type="text" id="last_name" name="last_name" required 
+                                   value="<%= formUser ? formUser.last_name : '' %>" 
+                                   class="form-input"
+                                   maxlength="100">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="gender">Gender <span class="required">*</span>:</label>
+                            <select id="gender" name="gender" required class="form-input">
+                                <option value="">Select Gender</option>
+                                <option value="M" <%= formUser && formUser.gender === 'M' ? 'selected' : '' %>>Male</option>
+                                <option value="F" <%= formUser && formUser.gender === 'F' ? 'selected' : '' %>>Female</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="birthdate">Birthdate <span class="required">*</span>:</label>
+                            <input type="date" id="birthdate" name="birthdate" required 
+                                   value="<%= formUser ? new Date(formUser.birthdate).toISOString().split('T')[0] : '' %>" 
+                                   class="form-input"
+                                   max="<%= new Date().toISOString().split('T')[0] %>">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="is_admin" 
+                                       <%= formUser && formUser.is_admin ? 'checked' : '' %>>
+                                Administrator privileges
+                            </label>
+                            <small class="form-help">
+                                Check this box to grant administrator access to this user.
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <%= isEdit ? 'Update User' : 'Create User' %>
+                        </button>
+                        <a href="/users" class="btn btn-outline">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
