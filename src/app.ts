@@ -8,7 +8,7 @@ import csrf from 'csurf';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { sequelize, assertDbConnection } from './db/sequelize.js';
-import { User } from './models/user.model.js';
+import { createDefaultAdmin } from './utils/createDefaultAdmin.js';
 import authRoutes from './routes/auth.js';
 import usersRoutes from './routes/users.js';
 import './types/session.js';
@@ -132,30 +132,6 @@ async function startServer() {
   } catch (error) {
     console.error('❌ Failed to start server:', error);
     process.exit(1);
-  }
-}
-
-async function createDefaultAdmin(name: string = 'admin', password: string = 'admin123') {
-  try {
-    const adminExists = await User.findOne({ where: { username: name } });
-
-    if (!adminExists) {
-      console.log('Creating default admin user...');
-      await User.create({
-        username: name,
-        password: password,
-        first_name: 'Admin',
-        last_name: 'User',
-        gender: 'M',
-        birthdate: new Date('1990-01-01'),
-        is_admin: true
-      });
-      console.log('✅ Default admin user created');
-    } else {
-      console.log('✅ Admin user already exists');
-    }
-  } catch (error) {
-    console.error('❌ Error creating default admin:', error);
   }
 }
 
